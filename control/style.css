@@ -1,0 +1,267 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+    touch-action: manipulation;
+}
+
+.app {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 10px;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    padding: 15px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 15px;
+    margin-bottom: 15px;
+}
+
+.header h1 {
+    color: #e94560;
+    font-size: 1.5em;
+    margin-bottom: 10px;
+}
+
+/* Status */
+.status {
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+    display: inline-block;
+    transition: all 0.3s;
+}
+
+.status.connected {
+    background: #27ae60;
+    box-shadow: 0 0 15px rgba(39, 174, 96, 0.5);
+}
+
+.status.disconnected {
+    background: #c0392b;
+}
+
+/* Connection Section */
+.connection-section {
+    margin-bottom: 15px;
+}
+
+/* Buttons */
+.btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: white;
+    margin: 5px 0;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.btn:active {
+    transform: scale(0.95);
+    box-shadow: 0 2px 3px rgba(0,0,0,0.3);
+}
+
+.btn-connect {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+.btn-disconnect {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+/* Sections */
+.section {
+    background: rgba(22, 33, 62, 0.8);
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.section h2 {
+    color: #e94560;
+    margin-bottom: 15px;
+    text-align: center;
+    font-size: 1.2em;
+}
+
+/* D-Pad */
+.d-pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.d-pad-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.placeholder {
+    width: 80px;
+    height: 80px;
+}
+
+.dpad-btn {
+    width: 80px;
+    height: 80px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0f3460, #16213e);
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+    transition: all 0.1s;
+}
+
+.dpad-btn:active {
+    transform: scale(0.9);
+    background: linear-gradient(135deg, #e94560, #c0392b);
+}
+
+.dpad-stop {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    width: 100px;
+    height: 100px;
+    font-size: 28px;
+}
+
+/* Slider */
+.slider-container {
+    margin: 15px 0;
+    text-align: center;
+}
+
+.slider-container label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.slider {
+    width: 100%;
+    height: 40px;
+    -webkit-appearance: none;
+    background: linear-gradient(90deg, #27ae60, #f39c12, #e74c3c);
+    border-radius: 20px;
+    outline: none;
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+/* Button Rows */
+.button-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn-elevator {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+}
+
+.btn-elevator-down {
+    background: linear-gradient(135deg, #e67e22, #f39c12);
+}
+
+.btn-weapon {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+.btn-fire {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+.btn-pause {
+    background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+}
+
+.btn-esc-max {
+    background: linear-gradient(135deg, #8e44ad, #9b59b6);
+}
+
+.btn-esc-med {
+    background: linear-gradient(135deg, #f39c12, #f1c40f);
+    color: #000;
+}
+
+.btn-esc-stop {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+}
+
+/* Log */
+.log-container {
+    background: rgba(0,0,0,0.5);
+    padding: 10px;
+    border-radius: 8px;
+    max-height: 150px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.log-entry {
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.btn-clear {
+    background: linear-gradient(135deg, #34495e, #2c3e50);
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .header h1 {
+        font-size: 1.2em;
+    }
+    
+    .dpad-btn {
+        width: 70px;
+        height: 70px;
+        font-size: 20px;
+    }
+    
+    .dpad-stop {
+        width: 90px;
+        height: 90px;
+    }
+}
+
+/* Prevent zoom on double tap */
+@media (pointer: coarse) {
+    * {
+        touch-action: manipulation;
+    }
+}

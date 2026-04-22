@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Robot War Controller</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        :root {
+            --bg-color: #1a1a2e;
+            --panel-color: #16213e;
+            --accent-color: #e94560;
+            --text-color: #ffffff;
+            --joy-bg: rgba(255, 255, 255, 0.1);
+            --joy-active: rgba(233, 69, 96, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Evita seleccionar texto */
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* Evita scroll */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        header {
+            height: 50px;
+            background: var(--panel-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        header h1 { margin: 0; font-size: 1.2rem; color: var(--accent-color); }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: #c0392b; /* Rojo por defecto */
+            font-weight: bold;
+        }
+        .status-badge.connected { background: #27ae60; }
+
+        /* --- LAYOUT PRINCIPAL (HORIZONTAL) --- */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: row; /* Horizontal */
+            padding: 10px;
+            gap: 15px;
+            height: calc(100vh - 50px);
+        }
+
+        /* --- ZONA IZQUIERDA: JOYSTICK --- */
+        .control-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .joystick-area {
+            width: 280px;
+            height: 280px;
+            background: var(--joy-bg);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            position: relative;
+            touch-action: none; /* Vital para que funcione el touch */
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .joystick-knob {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #e94560 0%, #c0392b 100%);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            pointer-events: none; /* El touch se captura en el área */
+            transition: transform 0.05s linear;
+        }
+
+        /* Indicador visual de dirección */
+        .direction-label {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* --- ZONA DERECHA: BOTONES --- */
+        .action-zone {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .panel {
+            background: var(--panel-color);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .panel h3 { margin: 0 0 10px 0; font-size: 0.9rem; color: #888; }
+
+        .btn {
+            width: 100%;
+            height: 50px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            transition: all 0.1s;
+        }
+
+        .btn:active { transform: translateY(4px); box-shadow: none; }
+
+        .btn-green { background: #27ae60; }
+        .btn-orange { background: #e67e22; }
+        .btn-red { background: #c0392b; }
+        .btn-purple { background: #8e44ad; }
+        .btn-blue { background: #2980b9; }
+
+        /* Botón de conexión flotante */
+        #connectBtn {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 100;
+            display: none; /* Se muestra solo si se pierde conexión */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🤖 ROBOT DE GUERRA</h1>
+        <div id="status" class="status-badge">Desconectado</div>
+        <button id="connectBtn" onclick="toggleConnection()">CONECTAR</button>
+    </header>
+
+    <div class="main-container">
+        
+        <!-- ZONA 1: JOYSTICK (Movimiento) -->
+        <div class="control-zone">
+            <div id="joystick" class="joystick-area">
+                <div id="knob" class="joystick-knob"></div>
+            </div>
+            <div id="dirLabel" class="direction-label">STOP</div>
+        </div>
+
+        <!-- ZONA 2: BOTONES (Armas y Funciones) -->
+        <div class="action-zone">
+            
+            <!-- Panel Elevador -->
+            <div class="panel">
+                <h3>⚙️ ELEVADOR</h3>
+                <button class="btn btn-green" ontouchstart="sendCmd('e')" onmousedown="sendCmd('e')">⬆️ SUBIR</button>
+                <button class="btn btn-orange" ontouchstart="sendCmd('b')" onmousedown="sendCmd('b')">⬇️ BAJAR</button>
+            </div>
+
+            <!-- Panel Armas -->
+            <div class="panel">
+                <h3>🔫 ARMAMENTO</h3>
+                <button class="btn btn-blue" onclick="sendCmd('l')">📥 CARGAR</button>
+                <button class="btn btn-red" onclick="sendCmd('u')">💥 DISPARAR</button>
+            </div>
+
+            <!-- Panel ESC -->
+            <div class="panel" style="grid-column: span 2;">
+                <h3>🔥 MOTOR BRUSHLESS (ESC)</h3>
+                <div style="display: flex; gap: 5px;">
+                    <button class="btn btn-purple" onclick="sendCmd('m')">MAX</button>
+                    <button class="btn btn-orange" onclick="sendCmd('x')">MED</button>
+                    <button class="btn btn-red" onclick="sendCmd('n')">STOP</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- LÓGICA DE CONEXIÓN ---
+        let isConnected = false;
+        const statusBadge = document.getElementById('status');
+        const connectBtn = document.getElementById('connectBtn');
+
+        function toggleConnection() {
+            // Aquí iría tu lógica de Web Bluetooth o WebSocket
+            // Por ahora simulamos la conexión para probar la UI
+            isConnected = !isConnected;
+            if(isConnected) {
+                statusBadge.textContent = "Conectado";
+                statusBadge.classList.add("connected");
+                connectBtn.style.display = 'none';
+            } else {
+                statusBadge.textContent = "Desconectado";
+                statusBadge.classList.remove("connected");
+                connectBtn.style.display = 'block';
+            }
+        }
+
+        // Función para enviar comando al robot
+        function sendCmd(char) {
+            if(!isConnected) return;
+            console.log("Enviando: " + char);
+            // Aquí: socket.send(char) o bluetooth.write(char)
+        }
+
+        // --- LÓGICA DEL JOYSTICK ---
+        const joystick = document.getElementById('joystick');
+        const knob = document.getElementById('knob');
+        const dirLabel = document.getElementById('dirLabel');
+        
+        let joyData = { x: 0, y: 0, active: false };
+        let lastCommand = 's'; // 's' es stop
+        let commandInterval = null;
+
+        const MAX_RADIUS = 90; // Radio máximo del joystick
+        const DEADZONE = 20;   // Zona muerta central
+
+        // Manejo de eventos táctiles y ratón
+        joystick.addEventListener('touchstart', startJoy);
+        joystick.addEventListener('touchmove', moveJoy);
+        joystick.addEventListener('touchend', endJoy);
+        
+        joystick.addEventListener('mousedown', (e) => {
+            startJoy(e);
+            document.addEventListener('mousemove', moveJoy);
+            document.addEventListener('mouseup', (e) => {
+                endJoy(e);
+                document.removeEventListener('mousemove', moveJoy);
+            });
+        });
+
+        function startJoy(e) {
+            e.preventDefault();
+            joyData.active = true;
+            knob.style.transition = 'none';
+            processJoystick(getTouchPos(e));
+        }
+
+        function moveJoy(e) {
+            if(!joyData.active) return;
+            e.preventDefault();
+            processJoystick(getTouchPos(e));
+        }
+
+        function endJoy(e) {
+            joyData.active = false;
+            knob.style.transition = 'transform 0.2s';
+            knob.style.transform = `translate(-50%, -50%)`;
+            dirLabel.textContent = "STOP";
+            stopSending();
+        }
+
+        function getTouchPos(e) {
+            const rect = joystick.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left - rect.width / 2,
+                y: clientY - rect.top - rect.height / 2
+            };
+        }
+
+        function processJoystick(pos) {
+            // Calcular distancia y ángulo
+            let dist = Math.sqrt(pos.x * pos.x + pos.y * pos.y);
+            let angle = Math.atan2(pos.y, pos.x) * (180 / Math.PI);
+
+            // Limitar el movimiento visual del knob
+            if (dist > MAX_RADIUS) {
+                dist = MAX_RADIUS;
+                pos.x = Math.cos(angle * Math.PI / 180) * dist;
+                pos.y = Math.sin(angle * Math.PI / 180) * dist;
+            }
+
+            // Mover visualmente el knob
+            knob.style.transform = `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))`;
+
+            // Lógica de comando
+            if (dist < DEADZONE) {
+                if (lastCommand !== 's') {
+                    sendCmd('s');
+                    lastCommand = 's';
+                    dirLabel.textContent = "STOP";
+                    stopSending();
+                }
+                return;
+            }
+
+            // Convertir ángulo a comando
+            // 0 es Derecha, 90 es Abajo, 180/-180 es Izquierda, -90 es Arriba
+            let cmd = 's';
+            let label = "";
+
+            if (angle > -45 && angle <= 45) { 
+                cmd = 'd'; label = "DERECHA ➡️"; 
+            } else if (angle > 45 && angle <= 135) { 
+                cmd = 'r'; label = "ATRÁS ⬇️"; 
+            } else if (angle > 135 || angle <= -135) { 
+                cmd = 'i'; label = "IZQUIERDA ⬅️"; 
+            } else { 
+                cmd = 'a'; label = "ADELANTE ⬆️"; 
+            }
+
+            dirLabel.textContent = label;
+
+            if (cmd !== lastCommand) {
+                sendCmd(cmd);
+                lastCommand = cmd;
+            }
+            
+            // Loop de seguridad (enviar comando constantemente si se queda pegado)
+            startSending(cmd);
+        }
+
+        function startSending(cmd) {
+            if(commandInterval) clearInterval(commandInterval);
+            commandInterval = setInterval(() => {
+                if(isConnected) sendCmd(cmd);
+            }, 500); // Reenviar cada 500ms por seguridad
+        }
+
+        function stopSending() {
+            if(commandInterval) clearInterval(commandInterval);
+        }
+
+        // Iniciar simulación de desconectado
+        connectBtn.style.display = 'block';
+    </script>
+</body>
+</html>
